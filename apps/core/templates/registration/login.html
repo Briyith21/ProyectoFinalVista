@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar sesión - Restaurante{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center my-4">
+    <div class="col-md-5 col-lg-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <h1 class="h4 mb-3 text-center">Iniciar sesión</h1>
+
+          <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="d-grid mt-3">
+              <button type="submit" class="btn btn-primary">Entrar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
