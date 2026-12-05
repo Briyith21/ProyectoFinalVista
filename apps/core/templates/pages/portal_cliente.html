@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Reserva tu Mesa - Restaurante Sabor Peruano{% endblock %}
+
+{% block content %}
+  <div class="row align-items-center g-4 mb-4">
+    <div class="col-lg-5">
+      <span class="badge text-bg-warning mb-2">Reservas en Línea</span>
+      <h1 class="h2 fw-bold">Restaurante Sabor Peruano</h1>
+      <p class="text-muted">
+        Solicita tu reserva sin necesidad de iniciar sesión. Indícanos fecha, hora, número de personas y cualquier preferencia o celebración.
+      </p>
+      <div class="alert alert-light border small mb-0">
+        <strong>Mesas disponibles ahora:</strong>
+        <span class="badge text-bg-success ms-1">{{ mesas_libres }}</span>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white fw-semibold">Formulario de reserva</div>
+        <div class="card-body">
+          <form method="post" class="row g-3">
+            {% csrf_token %}
+            <div class="col-md-6">
+              <label class="form-label small">Nombre completo</label>
+              <input type="text" name="cliente" class="form-control" placeholder="Nombre y apellido" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">Teléfono</label>
+              <input type="text" name="telefono" class="form-control" placeholder="999 888 777" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Fecha</label>
+              <input type="date" name="fecha" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Hora</label>
+              <input type="time" name="hora" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small">Personas</label>
+              <input type="number" name="personas" class="form-control" min="1" max="20" value="2" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label small">Solicitud especial (opcional)</label>
+              <input type="text" name="solicitud" class="form-control" placeholder="Cumpleaños, alergias, silla para bebé, ventana...">
+            </div>
+            <div class="col-12 text-end">
+              <button type="submit" class="btn btn-warning fw-semibold">Solicitar reserva</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

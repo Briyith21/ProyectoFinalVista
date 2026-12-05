@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Mesas - Restaurante Sabor Peruano{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Control de Mesas</h1>
+      <p class="text-muted small mb-0">Capacidad, ubicación y estado actual de las mesas.</p>
+    </div>
+    <a href="{% url 'reservas' %}" class="btn btn-primary btn-sm">Ir a Reservas</a>
+  </div>
+
+  {% if es_admin %}
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white fw-semibold">Agregar nueva mesa (Administrador Root)</div>
+      <div class="card-body">
+        <form method="post" class="row g-3">
+          {% csrf_token %}
+          <div class="col-md-4">
+            <label class="form-label small">Número o nombre</label>
+            <input type="text" name="numero" class="form-control" placeholder="Ej. Mesa 05" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">Capacidad</label>
+            <input type="number" name="capacidad" class="form-control" min="1" max="20" value="4" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">Ubicación</label>
+            <input type="text" name="ubicacion" class="form-control" placeholder="Salón principal, Terraza..." required>
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-dark w-100">Crear mesa</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="row g-3">
+    {% for m in mesas %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h2 class="h5 card-title mb-0">{{ m.numero }}</h2>
+                {% if m.estado == "Disponible" %}
+                  <span class="badge text-bg-success">{{ m.estado }}</span>
+                {% elif m.estado == "Reservada" %}
+                  <span class="badge text-bg-warning">{{ m.estado }}</span>
+                {% elif m.estado == "Ocupada" %}
+                  <span class="badge text-bg-primary">{{ m.estado }}</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">{{ m.estado }}</span>
+                {% endif %}
+              </div>
+              <p class="text-muted small mb-1"><strong>Ubicación:</strong> {{ m.ubicacion }}</p>
+              <p class="text-muted small mb-0"><strong>Capacidad:</strong> {{ m.capacidad }} personas</p>
+            </div>
+
+            <form method="post" action="{% url 'cambiar_estado_mesa' m.id %}" class="d-flex gap-2 mt-3">
+              {% csrf_token %}
+              <select name="estado" class="form-select form-select-sm">
+                <option value="Disponible" {% if m.estado == "Disponible" %}selected{% endif %}>Disponible</option>
+                <option value="Reservada" {% if m.estado == "Reservada" %}selected{% endif %}>Reservada</option>
+                <option value="Ocupada" {% if m.estado == "Ocupada" %}selected{% endif %}>Ocupada</option>
+                <option value="Mantenimiento" {% if m.estado == "Mantenimiento" %}selected{% endif %}>Mantenimiento</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-primary">Actualizar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-light border text-center text-muted">No hay mesas registradas todavía.</div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}
