@@ -3,131 +3,133 @@
 {% block title %}Reservas - Restaurante Sabor Peruano{% endblock %}
 
 {% block content %}
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-    <div>
-      <h1 class="h3 mb-1">Gestión de Reservas</h1>
-      <p class="text-muted small mb-0">Registro, asignación de mesa, cambio de estado y solicitudes especiales.</p>
-    </div>
-    <a href="{% url 'mesas' %}" class="btn btn-outline-secondary btn-sm">Ver mesas</a>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Gestión de Reservas</h1>
+    <p class="text-muted small mb-0">Registro, asignación de mesa, cambio de estado y solicitudes especiales.</p>
   </div>
+  <a href="{% url 'mesas' %}" class="btn btn-outline-secondary btn-sm">Ver mesas</a>
+</div>
 
-  <div class="card shadow-sm border-0 mb-4">
-    <div class="card-header bg-white fw-semibold">Nueva reserva interna</div>
-    <div class="card-body">
-      <form method="post" class="row g-3">
-        {% csrf_token %}
-        <div class="col-md-4">
-          <label class="form-label small">Cliente</label>
-          <input type="text" name="cliente" class="form-control" placeholder="Nombre y apellido" required>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label small">Teléfono</label>
-          <input type="text" name="telefono" class="form-control" placeholder="999 888 777" required>
-        </div>
-        <div class="col-md-2">
-          <label class="form-label small">Fecha</label>
-          <input type="date" name="fecha" class="form-control" required>
-        </div>
-        <div class="col-md-2">
-          <label class="form-label small">Hora</label>
-          <input type="time" name="hora" class="form-control" required>
-        </div>
-        <div class="col-md-1">
-          <label class="form-label small">Pers.</label>
-          <input type="number" name="personas" class="form-control" min="1" max="20" value="2" required>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label small">Mesa asignada</label>
-          <select name="mesa_id" class="form-select">
-            <option value="">Por asignar</option>
-            {% for m in mesas %}
-              <option value="{{ m.id }}">{{ m.numero }} ({{ m.capacidad }} pers.)</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="form-label small">Estado</label>
-          <select name="estado" class="form-select">
-            <option value="Pendiente">Pendiente</option>
-            <option value="Confirmada" selected>Confirmada</option>
-            <option value="Atendida">Atendida</option>
-            <option value="Cancelada">Cancelada</option>
-          </select>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label small">Solicitud especial</label>
-          <input type="text" name="solicitud" class="form-control" placeholder="Cumpleaños, alergias, observaciones...">
-        </div>
-        <div class="col-12 text-end">
-          <button type="submit" class="btn btn-primary btn-sm">Registrar reserva</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="card shadow-sm border-0">
-    <div class="card-header bg-white fw-semibold">Listado de reservas</div>
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-          <tr>
-            <th>Código</th>
-            <th>Cliente</th>
-            <th>Fecha / Hora</th>
-            <th>Pers.</th>
-            <th>Estado</th>
-            <th>Solicitud</th>
-            <th>Asignar mesa y estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for r in reservas %}
-            <tr>
-              <td class="fw-semibold">{{ r.codigo }}</td>
-              <td>
-                <div>{{ r.cliente }}</div>
-                <div class="text-muted small">{{ r.telefono }}</div>
-              </td>
-              <td>{{ r.fecha|date:"Y-m-d" }} · {{ r.hora|time:"H:i" }}</td>
-              <td>{{ r.personas }}</td>
-              <td>
-                {% if r.estado == "Confirmada" %}
-                  <span class="badge text-bg-success">{{ r.estado }}</span>
-                {% elif r.estado == "Pendiente" %}
-                  <span class="badge text-bg-warning">{{ r.estado }}</span>
-                {% elif r.estado == "Atendida" %}
-                  <span class="badge text-bg-primary">{{ r.estado }}</span>
-                {% else %}
-                  <span class="badge text-bg-danger">{{ r.estado }}</span>
-                {% endif %}
-              </td>
-              <td class="small">{{ r.solicitud }}</td>
-              <td>
-                <form method="post" action="{% url 'cambiar_estado_reserva' r.id %}" class="d-flex gap-1">
-                  {% csrf_token %}
-                  <select name="mesa_id" class="form-select form-select-sm" style="width: 115px;">
-                    <option value="">Sin mesa</option>
-                    {% for m in mesas %}
-                      <option value="{{ m.id }}" {% if r.mesa_id == m.id %}selected{% endif %}>{{ m.numero }}</option>
-                    {% endfor %}
-                  </select>
-                  <select name="estado" class="form-select form-select-sm" style="width: 125px;">
-                    <option value="Pendiente" {% if r.estado == "Pendiente" %}selected{% endif %}>Pendiente</option>
-                    <option value="Confirmada" {% if r.estado == "Confirmada" %}selected{% endif %}>Confirmada</option>
-                    <option value="Atendida" {% if r.estado == "Atendida" %}selected{% endif %}>Atendida</option>
-                    <option value="Cancelada" {% if r.estado == "Cancelada" %}selected{% endif %}>Cancelada</option>
-                  </select>
-                  <button type="submit" class="btn btn-sm btn-outline-dark">Guardar</button>
-                </form>
-              </td>
-            </tr>
-          {% empty %}
-            <tr>
-              <td colspan="7" class="text-center text-muted py-4">Aún no hay reservas registradas.</td>
-            </tr>
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white fw-semibold">Nueva reserva interna</div>
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      {% csrf_token %}
+      <div class="col-md-4">
+        <label class="form-label small">Cliente</label>
+        <input type="text" name="cliente" class="form-control" placeholder="Nombre y apellido" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Teléfono</label>
+        <input type="tel" name="telefono" class="form-control" placeholder="999888777" maxlength="9" pattern="[0-9]{9}"
+          title="Ingrese exactamente 9 números" required
+          oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,9)">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Fecha</label>
+        <input type="date" name="fecha" class="form-control" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Hora</label>
+        <input type="time" name="hora" class="form-control" required>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small">Pers.</label>
+        <input type="number" name="personas" class="form-control" min="1" max="20" value="2" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Mesa asignada</label>
+        <select name="mesa_id" class="form-select">
+          <option value="">Por asignar</option>
+          {% for m in mesas %}
+          <option value="{{ m.id }}">{{ m.numero }} ({{ m.capacidad }} pers.)</option>
           {% endfor %}
-        </tbody>
-      </table>
-    </div>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Estado</label>
+        <select name="estado" class="form-select">
+          <option value="Pendiente">Pendiente</option>
+          <option value="Confirmada" selected>Confirmada</option>
+          <option value="Atendida">Atendida</option>
+          <option value="Cancelada">Cancelada</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small">Solicitud especial</label>
+        <input type="text" name="solicitud" class="form-control" placeholder="Cumpleaños, alergias, observaciones...">
+      </div>
+      <div class="col-12 text-end">
+        <button type="submit" class="btn btn-primary btn-sm">Registrar reserva</button>
+      </div>
+    </form>
   </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white fw-semibold">Listado de reservas</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Código</th>
+          <th>Cliente</th>
+          <th>Fecha / Hora</th>
+          <th>Pers.</th>
+          <th>Estado</th>
+          <th>Solicitud</th>
+          <th>Asignar mesa y estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reservas %}
+        <tr>
+          <td class="fw-semibold">{{ r.codigo }}</td>
+          <td>
+            <div>{{ r.cliente }}</div>
+            <div class="text-muted small">{{ r.telefono }}</div>
+          </td>
+          <td>{{ r.fecha|date:"Y-m-d" }} · {{ r.hora|time:"H:i" }}</td>
+          <td>{{ r.personas }}</td>
+          <td>
+            {% if r.estado == "Confirmada" %}
+            <span class="badge text-bg-success">{{ r.estado }}</span>
+            {% elif r.estado == "Pendiente" %}
+            <span class="badge text-bg-warning">{{ r.estado }}</span>
+            {% elif r.estado == "Atendida" %}
+            <span class="badge text-bg-primary">{{ r.estado }}</span>
+            {% else %}
+            <span class="badge text-bg-danger">{{ r.estado }}</span>
+            {% endif %}
+          </td>
+          <td class="small">{{ r.solicitud }}</td>
+          <td>
+            <form method="post" action="{% url 'cambiar_estado_reserva' r.id %}" class="d-flex gap-1">
+              {% csrf_token %}
+              <select name="mesa_id" class="form-select form-select-sm" style="width: 115px;">
+                <option value="">Sin mesa</option>
+                {% for m in mesas %}
+                <option value="{{ m.id }}" {% if r.mesa_id==m.id %}selected{% endif %}>{{ m.numero }}</option>
+                {% endfor %}
+              </select>
+              <select name="estado" class="form-select form-select-sm" style="width: 125px;">
+                <option value="Pendiente" {% if r.estado=="Pendiente" %}selected{% endif %}>Pendiente</option>
+                <option value="Confirmada" {% if r.estado=="Confirmada" %}selected{% endif %}>Confirmada</option>
+                <option value="Atendida" {% if r.estado=="Atendida" %}selected{% endif %}>Atendida</option>
+                <option value="Cancelada" {% if r.estado=="Cancelada" %}selected{% endif %}>Cancelada</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-dark">Guardar</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-4">Aún no hay reservas registradas.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}
